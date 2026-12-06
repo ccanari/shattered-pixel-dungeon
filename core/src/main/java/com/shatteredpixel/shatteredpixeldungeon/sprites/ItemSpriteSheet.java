@@ -896,7 +896,7 @@ public class ItemSpriteSheet {
 		}
 
 		private static final int EXOTIC_SCROLLS =                            xy(1, 4);  //16 slots
-		public static final int SCROLL_ENCHANT  = EXOTIC_SCROLLS+0;
+		public static final int SCROLL_TRANSFERENCE  = EXOTIC_SCROLLS+0;
 		public static final int SCROLL_DIVINATE = EXOTIC_SCROLLS+1;
 		public static final int SCROLL_ANTIMAGIC= EXOTIC_SCROLLS+2;
 		public static final int SCROLL_PRISIMG  = EXOTIC_SCROLLS+3;
@@ -909,7 +909,7 @@ public class ItemSpriteSheet {
 		public static final int SCROLL_DREAD    = EXOTIC_SCROLLS+10;
 		public static final int SCROLL_METAMORPH= EXOTIC_SCROLLS+11;
 		static {
-			assignIconRect( SCROLL_ENCHANT,     7, 7 );
+			assignIconRect( SCROLL_TRANSFERENCE,     7, 7 );
 			assignIconRect( SCROLL_DIVINATE,    7, 6 );
 			assignIconRect( SCROLL_ANTIMAGIC,   7, 7 );
 			assignIconRect( SCROLL_PRISIMG,     5, 7 );
