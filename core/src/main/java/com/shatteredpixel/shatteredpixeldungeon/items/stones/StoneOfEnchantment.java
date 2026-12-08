@@ -21,19 +21,27 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.stones;
 
+import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Belongings;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Enchanting;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
-import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ScrollOfTransference;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.SpiritBow;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
+import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndTitledMessage;
+import com.watabou.noosa.audio.Sample;
+import com.watabou.utils.Random;
 
 public class StoneOfEnchantment extends InventoryStone {
 	
@@ -53,7 +61,7 @@ public class StoneOfEnchantment extends InventoryStone {
 	protected boolean usableOnItem(Item item) {
 		return enchantable(item);
 	}
-	
+
 	@Override
 	protected void onItemSelected(Item item) {
 		if (!anonymous) {
@@ -61,30 +69,181 @@ public class StoneOfEnchantment extends InventoryStone {
 			Catalog.countUse(getClass());
 			Talent.onRunestoneUsed(curUser, curUser.pos, getClass());
 		}
-		
-		if (item instanceof Weapon) {
-			
-			((Weapon)item).enchant();
-			
-		} else {
-			
-			((Armor)item).inscribe();
-			
+
+		if (item instanceof Weapon){
+			final Weapon.Enchantment enchants[] = new Weapon.Enchantment[2];
+
+			Class<? extends Weapon.Enchantment> existing = (((Weapon) item).enchantment != null) ? ((Weapon) item).enchantment.getClass() : null;
+			enchants[0] = (Random.Int(3) != 0) ? Weapon.Enchantment.randomCommon( existing ) : Weapon.Enchantment.randomUncommon( existing, enchants[0].getClass() );
+			enchants[1] = (Random.Int(2) != 0) ? Weapon.Enchantment.randomUncommon( existing, enchants[0].getClass() ) : Weapon.Enchantment.randomRare( existing );
+
+			GameScene.show(new WndEnchantSelect((Weapon) item, enchants[0], enchants[1]));
+		} else if (item instanceof Armor){
+			final Armor.Glyph glyphs[] = new Armor.Glyph[2];
+
+			Class<? extends Armor.Glyph> existing = (((Armor) item).glyph != null) ? ((Armor) item).glyph.getClass() : null;
+			glyphs[0] = (Random.Int(3) != 0) ? Armor.Glyph.randomCommon( existing ) : Armor.Glyph.randomUncommon( existing, glyphs[0].getClass() );
+			glyphs[1] = (Random.Int(2) != 0) ? Armor.Glyph.randomUncommon( existing, glyphs[0].getClass() ) : Armor.Glyph.randomRare( existing );
+
+			GameScene.show(new WndGlyphSelect((Armor) item, glyphs[0], glyphs[1]));
 		}
-		
-		curUser.sprite.emitter().start( Speck.factory( Speck.LIGHT ), 0.1f, 5 );
-		Enchanting.show( curUser, item );
-		
-		if (item instanceof Weapon) {
-			GLog.p(Messages.get(this, "weapon"));
-		} else {
-			GLog.p(Messages.get(this, "armor"));
-		}
-		
-		useAnimation();
-		
 	}
-	
+
+	public static class WndEnchantSelect extends WndOptions {
+
+		private static Weapon wep;
+		private static Weapon.Enchantment[] enchantments;
+
+		public WndEnchantSelect() {
+			this(wep, enchantments[0], enchantments[1]);
+		}
+
+		public WndEnchantSelect(Weapon wep, Weapon.Enchantment ench1,
+								Weapon.Enchantment ench2){
+			super(new ItemSprite(new StoneOfEnchantment()),
+					Messages.titleCase(new StoneOfEnchantment().name()),
+					Messages.get(StoneOfEnchantment.class, "weapon"),
+					ench1.name(),
+					ench2.name(),
+					Messages.get(StoneOfEnchantment.class, "cancel"));
+			this.wep = wep;
+			enchantments = new Weapon.Enchantment[2];
+			enchantments[0] = ench1;
+			enchantments[1] = ench2;
+		}
+
+		@Override
+		protected void onSelect(int index) {
+			if (index < 2) {
+				wep.enchant(enchantments[index]);
+				GLog.p(Messages.get(StoneOfEnchantment.class, "weapon"));
+				curUser.sprite.emitter().start( Speck.factory( Speck.LIGHT ), 0.1f, 5 );
+				curUser.spend( 1f );
+				curUser.busy();
+				curUser.sprite.operate(curUser.pos);
+
+				Sample.INSTANCE.play( Assets.Sounds.READ );
+				Invisibility.dispel();
+				Enchanting.show(curUser, wep);
+			} else {
+				GameScene.show(new WndConfirmCancel());
+			}
+		}
+
+		@Override
+		protected boolean hasInfo(int index) {
+			return index < 2;
+		}
+
+		@Override
+		protected void onInfo( int index ) {
+			GameScene.show(new WndTitledMessage(
+					Icons.get(Icons.INFO),
+					Messages.titleCase(enchantments[index].name()),
+					enchantments[index].desc()));
+		}
+
+		@Override
+		public void onBackPressed() {
+			//do nothing, reader has to cancel
+		}
+
+	}
+
+	public static class WndGlyphSelect extends WndOptions {
+
+		private static Armor arm;
+		private static Armor.Glyph[] glyphs;
+
+		public WndGlyphSelect() {
+			this(arm, glyphs[0], glyphs[1]);
+		}
+
+		public WndGlyphSelect(Armor arm, Armor.Glyph glyph1, Armor.Glyph glyph2) {
+			super(new ItemSprite(new StoneOfEnchantment()),
+					Messages.titleCase(new StoneOfEnchantment().name()),
+					Messages.get(StoneOfEnchantment.class, "armor"),
+					glyph1.name(),
+					glyph2.name(),
+					Messages.get(StoneOfEnchantment.class, "cancel"));
+			this.arm = arm;
+			glyphs = new Armor.Glyph[2];
+			glyphs[0] = glyph1;
+			glyphs[1] = glyph2;
+		}
+
+		@Override
+		protected void onSelect(int index) {
+			if (index < 3) {
+				arm.inscribe(glyphs[index]);
+				GLog.p(Messages.get(StoneOfEnchantment.class, "armor"));
+				curUser.sprite.emitter().start( Speck.factory( Speck.LIGHT ), 0.1f, 5 );
+				curUser.spend( 1f );
+				curUser.busy();
+				curUser.sprite.operate(curUser.pos);
+
+				Sample.INSTANCE.play( Assets.Sounds.READ );
+				Invisibility.dispel();
+				Enchanting.show(curUser, arm);
+			} else {
+				GameScene.show(new WndConfirmCancel());
+			}
+		}
+
+		@Override
+		protected boolean hasInfo(int index) {
+			return index < 2;
+		}
+
+		@Override
+		protected void onInfo(int index) {
+			GameScene.show(new WndTitledMessage(
+					Icons.get(Icons.INFO),
+					Messages.titleCase(glyphs[index].name()),
+					glyphs[index].desc()));
+		}
+
+		@Override
+		public void onBackPressed() {
+			//do nothing, reader has to cancel
+		}
+	}
+
+	public static class WndConfirmCancel extends WndOptions{
+
+		public WndConfirmCancel(){
+			super(new ItemSprite(new StoneOfEnchantment()),
+					Messages.titleCase(new StoneOfEnchantment().name()),
+					Messages.get(StoneOfEnchantment.class, "cancel_warn"),
+					Messages.get(StoneOfEnchantment.class, "cancel_warn_yes"),
+					Messages.get(StoneOfEnchantment.class, "cancel_warn_no"));
+		}
+
+		@Override
+		protected void onSelect(int index) {
+			super.onSelect(index);
+			if (index == 1){
+				if (WndEnchantSelect.wep != null) {
+					GameScene.show(new WndEnchantSelect());
+				} else {
+					GameScene.show(new WndGlyphSelect());
+				}
+			} else {
+				WndEnchantSelect.wep = null;
+				WndEnchantSelect.enchantments = null;
+				WndGlyphSelect.arm = null;
+				WndGlyphSelect.glyphs = null;
+			}
+		}
+
+		@Override
+		public void onBackPressed() {
+			//do nothing
+		}
+	}
+
+
+
 	@Override
 	public int value() {
 		return 30 * quantity;
