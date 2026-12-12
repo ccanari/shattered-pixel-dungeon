@@ -98,18 +98,6 @@ public class Waterskin extends Item {
 					dropsNeeded /= VialOfBlood.totalHealMultiplier();
 				}
 
-				//add extra drops if we can gain shielding
-				int curShield = 0;
-				if (hero.buff(Barrier.class) != null) curShield = hero.buff(Barrier.class).shielding();
-				int maxShield = Math.round(hero.HT *0.2f*hero.pointsInTalent(Talent.SHIELDING_DEW));
-				if (hero.hasTalent(Talent.SHIELDING_DEW)){
-					float missingShieldPercent = 1f - (curShield / (float)maxShield);
-					missingShieldPercent *= 0.2f*hero.pointsInTalent(Talent.SHIELDING_DEW);
-					if (missingShieldPercent > 0){
-						dropsNeeded += missingShieldPercent / 0.05f;
-					}
-				}
-
 				//trimming off 0.01 drops helps with floating point errors
 				int dropsToConsume = (int)Math.ceil(dropsNeeded - 0.01f);
 				dropsToConsume = (int)GameMath.gate(1, dropsToConsume, volume);

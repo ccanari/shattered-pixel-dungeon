@@ -28,6 +28,8 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Mycelium;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Adrenaline;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AllyBuff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Amok;
@@ -1023,6 +1025,14 @@ public abstract class Mob extends Char {
 
 				if (Dungeon.hero.subClass == HeroSubClass.MONK){
 					Buff.affect(Dungeon.hero, MonkEnergy.class).gainEnergy(this);
+				}
+
+				if (Dungeon.hero.hasTalent(Talent.CIRCLE_OF_LIFE)) {
+					if (Random.Int(3) < Dungeon.hero.pointsInTalent(Talent.CIRCLE_OF_LIFE)
+						&& !Dungeon.level.pit[pos]) {
+						GameScene.add( Blob.seed( pos, 15, Mycelium.class ) );
+
+					}
 				}
 			}
 		}

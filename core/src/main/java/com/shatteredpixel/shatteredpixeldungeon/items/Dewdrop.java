@@ -85,24 +85,7 @@ public class Dewdrop extends Item {
 
 		int heal = Math.min( hero.HT - hero.HP, effect );
 
-		int shield = 0;
-		if (hero.hasTalent(Talent.SHIELDING_DEW)){
-
-			//When vial is present, this allocates exactly as much of the effect as is needed
-			// to get to 100% HP, and the rest is then given as shielding (without the vial boost)
-			if (quantity > 1 && heal < effect && VialOfBlood.delayBurstHealing()){
-				heal = Math.round(heal/VialOfBlood.totalHealMultiplier());
-			}
-
-			shield = effect - heal;
-
-			int maxShield = Math.round(hero.HT *0.2f*hero.pointsInTalent(Talent.SHIELDING_DEW));
-			int curShield = 0;
-			if (hero.buff(Barrier.class) != null) curShield = hero.buff(Barrier.class).shielding();
-			shield = Math.min(shield, maxShield-curShield);
-		}
-
-		if (heal > 0 || shield > 0) {
+		if (heal > 0) {
 
 			if (heal > 0 && quantity > 1 && VialOfBlood.delayBurstHealing()){
 				Healing healing = Buff.affect(hero, Healing.class);
@@ -112,11 +95,6 @@ public class Dewdrop extends Item {
 				if (heal > 0){
 					hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString(heal), FloatingText.HEALING);
 				}
-			}
-
-			if (shield > 0) {
-				Buff.affect(hero, Barrier.class).incShield(shield);
-				hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString(shield), FloatingText.SHIELDING );
 			}
 
 		} else if (!force) {
