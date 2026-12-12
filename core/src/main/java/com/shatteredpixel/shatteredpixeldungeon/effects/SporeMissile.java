@@ -216,7 +216,7 @@ public class SporeMissile extends Emitter {
 			@Override
 			public void emit( Emitter emitter, int index, float x, float y ) {
 				((SporeParticle)emitter.recycle( SporeParticle.class ))
-						.reset( x, y, color ^ (Random.Int(0x40) * 0x010101)  );
+						.reset( x, y, color ^ (Random.Int(0x1000000) & 0x3F3F3F) );
 			}
 		};
 
