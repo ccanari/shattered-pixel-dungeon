@@ -212,16 +212,16 @@ public class SporeMissile extends Emitter {
 
 	public static class SporeParticle extends EarthParticle{
 
-		public static final Factory SPORE = new Factory() {
+		public final Factory SPORE = new Factory() {
 			@Override
 			public void emit( Emitter emitter, int index, float x, float y ) {
 				((SporeParticle)emitter.recycle( SporeParticle.class ))
-						.reset( x, y, color ^ 0x3F3F3F  );
+						.reset( x, y, color ^ (Random.Int(0x40) * 0x010101)  );
 			}
 		};
 
 
-		private static int color;
+		private int color;
 
 		public SporeParticle() {
 			super();
