@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.items.wands;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -95,6 +96,8 @@ public abstract class Wand extends Item {
 	private float availableUsesToID = USES_TO_ID/2f;
 
 	protected int collisionProperties = Ballistica.MAGIC_BOLT;
+
+	protected Wand curWand = this;
 	
 	{
 		defaultAction = AC_ZAP;
@@ -845,7 +848,12 @@ public abstract class Wand extends Item {
 			missingCharges = Math.max(0, missingCharges);
 
 			float turnsToCharge = (float) (BASE_CHARGE_DELAY
-					+ (SCALING_CHARGE_ADDITION * Math.pow(scalingFactor, missingCharges)));
+					+ (SCALING_CHARGE_ADDITION * Math.pow(scalingFactor, missingCharges)))
+					* ((Dungeon.isChallenged(Challenges.NO_RECHARGE)
+					//Mage's staff is an exception to the challenge
+					//If hero owns wand but it isn't in belongings it must be in the staff
+						&& !(curUser.heroClass == HeroClass.MAGE
+						&& !curUser.belongings.contains(curWand))) ? 10f : 1f);
 
 			if (Regeneration.regenOn()) {
 				float chargeToGain = (1f / turnsToCharge);
