@@ -206,33 +206,30 @@ public abstract class Plant implements Bundlable {
 
 				if (target != null) {
 					Plant plant = Dungeon.level.plant( this, target.pos , true);
-					if (Dungeon.level.heroFOV[cell] || Dungeon.level.heroFOV[target.pos]) {
 
-						SporeMissile.bolt(
-								curUser.sprite.parent,
-								seedColors.get( plantClass),
-								cell,
-								target.pos,
-								new Callback() {
-									@Override
-									public void call() {
-										Sample.INSTANCE.play(Assets.Sounds.ZAP);
-									}
-								});
-						}
-					if (Dungeon.hero.subClass == HeroSubClass.WARDEN) {
-						for (int i : PathFinder.NEIGHBOURS8) {
-							int c = Dungeon.level.map[cell + i];
-							if ( c == Terrain.EMPTY || c == Terrain.EMPTY_DECO
-									|| c == Terrain.EMBERS || c == Terrain.GRASS){
-								Level.set(cell + i, Terrain.FURROWED_GRASS);
-								GameScene.updateMap(cell + i);
-								CellEmitter.get( cell + i ).burst( LeafParticle.LEVEL_SPECIFIC, 4 );
-							}
-						}
-					}
-
-					plant.trigger();
+					SporeMissile.bolt(
+							curUser.sprite.parent,
+							seedColors.get( plantClass),
+							cell,
+							target.pos,
+							new Callback() {
+								@Override
+								public void call() {
+									Sample.INSTANCE.play(Assets.Sounds.ZAP);
+										if (Dungeon.hero.subClass == HeroSubClass.WARDEN) {
+											for (int i : PathFinder.NEIGHBOURS8) {
+												int c = Dungeon.level.map[cell + i];
+												if ( c == Terrain.EMPTY || c == Terrain.EMPTY_DECO
+														|| c == Terrain.EMBERS || c == Terrain.GRASS){
+													Level.set(cell + i, Terrain.FURROWED_GRASS);
+													GameScene.updateMap(cell + i);
+													CellEmitter.get( cell + i ).burst( LeafParticle.LEVEL_SPECIFIC, 4 );
+												}
+											}
+										}
+									plant.trigger();
+								}
+							});
 				}
 				mycelium.cur[cell] = 0;
 
