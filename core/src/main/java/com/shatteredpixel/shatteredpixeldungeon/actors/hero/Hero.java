@@ -868,6 +868,7 @@ public class Hero extends Char {
 
 			Heap heap = Dungeon.level.heaps.get(pos);
 			if (heap != null && heap.peek() != null && heap.peek() instanceof Dewdrop
+				 && belongings.getItem(Waterskin.class) != null
 				 && !belongings.getItem(Waterskin.class).isFull()
 				 && visibleEnemies() == 0) {
 				lastAction = curAction;
