@@ -486,9 +486,6 @@ public class Hero extends Char {
 		//TODO improve this!
 		belongings.thrownWeapon = wep;
 		boolean hit = attack( enemy );
-		if (buff(PrismaticGuard.class) != null){
-			buff(PrismaticGuard.class).spawnGuardian(enemy);
-		}
 		Invisibility.dispel();
 		belongings.thrownWeapon = null;
 

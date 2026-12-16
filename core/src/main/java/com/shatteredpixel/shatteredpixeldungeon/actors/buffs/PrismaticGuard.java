@@ -44,7 +44,7 @@ public class PrismaticGuard extends Buff {
 	
 	private float HP;
 
-	protected float powerOfManyTurns = 0;
+	private float powerOfManyTurns = 0;
 	
 	@Override
 	public boolean act() {
@@ -68,7 +68,7 @@ public class PrismaticGuard extends Buff {
 
 		Hero hero = (Hero)target;
 
-		if (enemy != null && Dungeon.level.distance(hero.pos, enemy.pos) < 5){
+		if (enemy != null){
 			//spawn guardian
 			int bestPos = -1;
 			for (int i = 0; i < PathFinder.NEIGHBOURS8.length; i++) {
