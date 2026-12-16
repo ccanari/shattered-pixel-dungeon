@@ -35,18 +35,21 @@ public class Mycelium extends Blob {
         int cell;
 
         boolean observe = false;
-        int i = area.left;
-        int j = area.top;
-        cell = i + j*Dungeon.level.width();
-        if (cur[cell] > 0) {
 
-            off[cell] = cur[cell] - 1;
-            volume += off[cell];
-        } else {
-            off[cell] = 0;
+        for (int i = area.left-1; i <= area.right; i++) {
+            for (int j = area.top - 1; j <= area.bottom; j++) {
+                cell = i + j * Dungeon.level.width();
+                if (cur[cell] > 0) {
+
+                    off[cell] = cur[cell] - 1;
+                    volume += off[cell];
+                } else {
+                    off[cell] = 0;
+                }
+
+            }
         }
-
-        if (observe) {
+         if (observe) {
             Dungeon.observe();
         }
     }
