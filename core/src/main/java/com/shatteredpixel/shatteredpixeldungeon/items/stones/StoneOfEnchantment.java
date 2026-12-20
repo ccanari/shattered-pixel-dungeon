@@ -74,7 +74,7 @@ public class StoneOfEnchantment extends InventoryStone {
 			final Weapon.Enchantment enchants[] = new Weapon.Enchantment[2];
 
 			Class<? extends Weapon.Enchantment> existing = (((Weapon) item).enchantment != null) ? ((Weapon) item).enchantment.getClass() : null;
-			enchants[0] = (Random.Int(3) != 0) ? Weapon.Enchantment.randomCommon( existing ) : Weapon.Enchantment.randomUncommon( existing, enchants[0].getClass() );
+			enchants[0] = (Random.Int(3) != 0) ? Weapon.Enchantment.randomCommon( existing ) : Weapon.Enchantment.randomUncommon( existing );
 			enchants[1] = (Random.Int(2) != 0) ? Weapon.Enchantment.randomUncommon( existing, enchants[0].getClass() ) : Weapon.Enchantment.randomRare( existing );
 
 			GameScene.show(new WndEnchantSelect((Weapon) item, enchants[0], enchants[1]));
@@ -82,7 +82,7 @@ public class StoneOfEnchantment extends InventoryStone {
 			final Armor.Glyph glyphs[] = new Armor.Glyph[2];
 
 			Class<? extends Armor.Glyph> existing = (((Armor) item).glyph != null) ? ((Armor) item).glyph.getClass() : null;
-			glyphs[0] = (Random.Int(3) != 0) ? Armor.Glyph.randomCommon( existing ) : Armor.Glyph.randomUncommon( existing, glyphs[0].getClass() );
+			glyphs[0] = (Random.Int(3) != 0) ? Armor.Glyph.randomCommon( existing ) : Armor.Glyph.randomUncommon( existing );
 			glyphs[1] = (Random.Int(2) != 0) ? Armor.Glyph.randomUncommon( existing, glyphs[0].getClass() ) : Armor.Glyph.randomRare( existing );
 
 			GameScene.show(new WndGlyphSelect((Armor) item, glyphs[0], glyphs[1]));
