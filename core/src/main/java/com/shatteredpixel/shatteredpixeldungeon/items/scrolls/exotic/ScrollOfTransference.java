@@ -26,7 +26,6 @@ import static com.shatteredpixel.shatteredpixeldungeon.Dungeon.hero;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
-import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Transmuting;
 import com.shatteredpixel.shatteredpixeldungeon.items.BrokenSeal;
 import com.shatteredpixel.shatteredpixeldungeon.items.EquipableItem;
@@ -267,7 +266,7 @@ public class ScrollOfTransference extends ExoticScroll {
 			} else if(itemAfter instanceof Weapon) {
 				((Weapon) itemAfter).enchant(((Weapon)itemBefore).enchantment);
 			}
-			itemAfter.level(newUpgrade);
+			if (!(itemAfter instanceof SpiritBow)) {itemAfter.level(newUpgrade);}
 
 			Transmuting.show(curUser, itemBefore, itemAfter);
 
